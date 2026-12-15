@@ -20,4 +20,22 @@ $('clearLog').addEventListener('click',()=>{localStorage.removeItem(KEY);renderL
 let installPrompt;$('install').hidden=true;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').addEventListener('click',async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true}});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-refresh();renderLog();
+
+function nativeCall(name,...args){
+  if(!window.QorvexNative||typeof window.QorvexNative[name]!=="function") return null;
+  try{return JSON.parse(window.QorvexNative[name](...args));}catch(e){return {success:false,message:e.message||"Native bridge error"};}
+}
+function setBridgeState(text,ready=false){$('bridgeState').textContent=text;$('connection').textContent=ready?'NATIVE BRIDGE READY':'BRIDGE OFFLINE';$('bridgeDot').style.background=ready?'#d8d8d8':'#777';$('bridgeTag').textContent=ready?'SHIZUKU READY':'NOT CONNECTED';$('bridgeTag').className=ready?'tag neutral':'tag warn';}
+function checkNative(){
+ const status=nativeCall('getStatus');
+ if(!status){setBridgeState('Open in Companion APK');$('controlStatus').textContent='Native controls are unavailable in a normal browser tab.';return;}
+ if(status.permissionGranted){setBridgeState('Shizuku permission granted',true);const d=nativeCall('getDeviceInfo');if(d){$('device').textContent=d.manufacturer+' '+d.model;$('platform').textContent='Android '+d.androidRelease+' · API '+d.sdk;}readScales();}
+ else if(status.shizukuRunning){setBridgeState('Permission required');$('controlStatus').textContent='Tap Grant Shizuku and approve the permission prompt.';}
+ else{setBridgeState('Shizuku not running');$('controlStatus').textContent='Start Shizuku, then check the connection again.';}
+}
+function readScales(){const r=nativeCall('getAnimationScales');if(!r){$('controlStatus').textContent='Open this page inside the QORVEX Companion APK.';return;}if(!r.success){$('controlStatus').textContent=r.message;return;}const v=r.values;$('windowScale').textContent=v.window_animation_scale;$('transitionScale').textContent=v.transition_animation_scale;$('animatorScale').textContent=v.animator_duration_scale;$('controlStatus').textContent='Current Android animation scale values loaded.';}
+function applyScale(value){if(!window.QorvexNative){$('controlStatus').textContent='Native companion required.';return;}const label=value==='0.5'?'0.5x':'1.0x';if(!confirm('Apply '+label+' to all three Android animation scales? You can restore 1.0x at any time.'))return;const r=nativeCall('setAnimationScales',value);$('controlStatus').textContent=r?.message||'No response from native companion.';if(r?.success){log('Applied Android animation scales: '+label);readScales();}}
+$('nativeRefresh').addEventListener('click',checkNative);$('grantPermission').addEventListener('click',()=>{const r=nativeCall('requestPermission');$('controlStatus').textContent=r?.message||'Open this inside the QORVEX Companion APK.';});$('readScales').addEventListener('click',readScales);$('applyHalf').addEventListener('click',()=>applyScale('0.5'));$('restoreScale').addEventListener('click',()=>applyScale('1.0'));
+window.onNativeStatus=checkNative;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNative()});
+refresh();renderLog();checkNative();

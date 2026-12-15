@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; frame-src 'none'">
 <meta name="theme-color" content="#050505"><meta name="description" content="QORVEX ADB Android performance dashboard">
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
 <title>QORVEX ADB</title>
@@ -16,16 +17,17 @@
 <article class="panel metric"><div class="label">MEMORY</div><strong id="memory">Unavailable</strong><small>Browser-reported JS heap, not total RAM</small></article>
 <article class="panel metric"><div class="label">NETWORK</div><strong id="network">Unknown</strong><small id="networkType">Connection API dependent</small></article>
 </section>
-<section class="section-head"><div><p class="eyebrow">CONTROL CENTER</p><h2>Modules</h2></div><span class="pill">PHASE 1</span></section>
+<section class="section-head"><div><p class="eyebrow">CONTROL CENTER</p><h2>Modules</h2></div><span class="pill">PHASE 2</span></section>
 <section class="grid modules">
 <article class="panel module"><div class="module-icon">01</div><h3>Device diagnostics</h3><p>Read-only information exposed by this browser and Android companion.</p><span class="tag neutral">ACTIVE · WEB</span></article>
 <article class="panel module"><div class="module-icon">02</div><h3>Shizuku bridge</h3><p>Native companion status and permission readiness.</p><span class="tag warn" id="bridgeTag">NOT CONNECTED</span></article>
 <article class="panel module"><div class="module-icon">03</div><h3>Game profiles</h3><p>Save a preferred profile locally. No system changes in Phase 1.</p><select id="profile"><option value="balanced">Balanced</option><option value="battery">Battery saver</option><option value="smooth">Smooth gameplay</option></select><span class="tag neutral">LOCAL PREFERENCE</span></article>
-<article class="panel module"><div class="module-icon">04</div><h3>System controls</h3><p>Compatibility-gated controls will be added after device testing.</p><span class="tag neutral">COMING IN PHASE 2</span></article>
+<article class="panel module"><div class="module-icon">04</div><h3>System controls</h3><p>Compatibility-gated controls will be added after device testing.</p><span class="tag neutral">COMPATIBILITY GATED</span></article>
 </section>
-<section class="panel bridge"><div><p class="eyebrow">NATIVE COMPANION</p><h2>Shizuku connection</h2><p class="muted">A website cannot access Shizuku directly. Install and open the QORVEX ADB Companion APK to enable native integration.</p></div><div class="bridge-state"><span class="dot"></span><strong id="bridgeState">Not connected</strong></div></section>
+<section class="panel bridge"><div><p class="eyebrow">NATIVE COMPANION</p><h2>Shizuku connection</h2><p class="muted">Native bridge is available only inside the QORVEX Companion APK. The standalone browser PWA remains read-only.</p><div class="actions"><button id="nativeRefresh" class="secondary">Check connection</button><button id="grantPermission" class="secondary">Grant Shizuku</button></div></div><div class="bridge-state"><span class="dot" id="bridgeDot"></span><strong id="bridgeState">Checking…</strong></div></section>
+<section class="panel log" id="nativeControls"><div class="log-head"><div><p class="eyebrow">REVERSIBLE SYSTEM CONTROL</p><h2>Animation scale</h2></div><span class="pill" id="nativeOnlyTag">COMPANION ONLY</span></div><p class="muted">Changes Android's three system animation scales. This does not increase game FPS. Choose 0.5x for shorter system animations or restore the Android default of 1.0x.</p><div class="scale-readout"><span>Window</span><strong id="windowScale">—</strong><span>Transition</span><strong id="transitionScale">—</strong><span>Animator</span><strong id="animatorScale">—</strong></div><div class="actions"><button id="applyHalf" class="primary">Apply 0.5x</button><button id="restoreScale" class="secondary">Restore 1.0x</button><button id="readScales" class="secondary">Read current</button></div><p class="muted" id="controlStatus" aria-live="polite">Connect Shizuku inside the companion to enable these controls.</p></section>
 <section class="panel log"><div class="log-head"><div><p class="eyebrow">LOCAL ACTIVITY</p><h2>Operation log</h2></div><button id="clearLog" class="text-btn">Clear</button></div><div id="logList" class="log-list"><p class="muted">No operations yet.</p></div></section>
 </main>
-<footer><span>QORVEX ADB</span><span>BUILD 0.1.0 · PHASE 1</span></footer>
+<footer><span>QORVEX ADB</span><span>BUILD 0.2.0 · PHASE 2</span></footer>
 <script src="app.js"></script>
 </body></html>
