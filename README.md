@@ -1,41 +1,34 @@
-# QORVEX ADB — Phase 1
+# QORVEX ADB — Phase 2
 
-AMOLED black-and-white PWA + Android companion APK scaffold.
+AMOLED black-and-white PWA + Android Companion APK with an embedded, trusted native bridge.
 
-## What works in Phase 1
-- PWA dashboard with live browser/device details where the browser exposes them.
-- Battery API is best-effort; many browsers do not expose it.
-- Local profile preferences and operation log (stored on this device).
-- Installable PWA shell and offline caching.
-- Android companion app checks whether Shizuku's binder is available and requests the app's Shizuku permission.
-- Companion app shows Android/device information and clearly reports unavailable/unsupported states.
+## Phase 2 implementation
+- Companion APK hosts the bundled PWA in a WebView using local Android assets only.
+- A narrowly scoped JavaScript interface exposes device info, Shizuku status, permission request, and three fixed animation-scale operations.
+- WebView navigation is restricted to the packaged `file:///android_asset/pwa/` content; external network requests are blocked by the bundled page CSP and cleartext traffic is disabled.
+- Shizuku shell commands are fixed argument arrays. The app does not accept arbitrary shell commands from JavaScript.
+- Animation controls require an explicit confirmation and support applying 0.5x or restoring 1.0x for `window_animation_scale`, `transition_animation_scale`, and `animator_duration_scale`.
+- Standalone browser PWA remains read-only because browsers cannot access Shizuku.
 
-## Important limitations
-- A PWA cannot directly call Shizuku. The Android companion is the native bridge.
-- The Phase 1 PWA and APK are separate deliverables; the local authenticated bridge protocol and real system-setting operations are Phase 2.
-- No FPS counter, CPU temperature sensor, RAM cleaner, GPU overclock, thermal bypass, or game injection is claimed here. Android does not expose all of these to ordinary apps, and Shizuku's shell identity is still restricted.
-- No settings are changed by this Phase 1 build.
+## Important behavior and limitations
+- These animation settings affect Android system UI animations, not game FPS, GPU speed, touch sampling, or thermal limits.
+- Shizuku must be running and permission must be granted to this companion app.
+- OEM firmware may restrict settings writes. The companion captures prior values before writing and attempts to restore them if a write fails; failures are reported honestly.
+- The app does not expose arbitrary ADB commands, package disabling, overlays, or thermal bypasses.
+- Phase 2 has not been compiled or tested on a physical device in this environment. Verify the GitHub Actions build and test on the target phone before relying on it.
 
-## Run the PWA on your phone
-1. Extract this ZIP.
-2. Open `pwa/index.html` in a browser for a quick preview (some PWA features require HTTPS or localhost).
-3. For install/offline support, publish the `pwa` folder to a static HTTPS host, or run it from localhost.
-4. Use Chrome's browser menu → Add to Home screen / Install app.
+## Phone-only build
+1. Upload the complete contents of this project to the root of your `QORVEX-ADB` GitHub repository, replacing the old Phase 1 files while preserving paths.
+2. Open **Actions** → **Build QORVEX ADB Debug APK** → **Run workflow**.
+3. When the workflow succeeds, open its run → Artifacts → download `qorvex-adb-debug-apk`.
+4. Install `app-debug.apk` on Android.
+5. Start Shizuku using its supported setup for your Android version.
+6. Open QORVEX ADB Companion, tap **Grant Shizuku**, approve the prompt, then use **Read current**, **Apply 0.5x**, or **Restore 1.0x**.
 
-## Build the Android companion APK
-Recommended: GitHub Actions (works from a phone browser).
-1. Create a new GitHub repository and upload the contents of this project.
-2. Open Actions and run **Build QORVEX ADB Debug APK** (or push to the repository).
-3. Download the `qorvex-adb-debug-apk` artifact and install it on your Android device.
-4. Install and start Shizuku separately. On Android 11+, Shizuku supports Wireless debugging; follow Shizuku's own on-screen setup.
-5. Open QORVEX ADB Companion → Check Shizuku → Grant permission.
-
-You can also open the `android` folder in Android Studio and build `:app:assembleDebug`.
+## PWA hosting
+Publish the `pwa/` directory to an HTTPS static host for the standalone read-only PWA. Native Shizuku controls are available only inside the companion APK's bundled interface.
 
 ## Project structure
-- `pwa/` — installable web app
-- `android/` — native Kotlin companion using Shizuku API
-- `.github/workflows/android.yml` — cloud APK build
-
-## Phase 2
-Add a secure, loopback-only WebView/bridge channel with origin validation and explicit user confirmation for each supported operation. Add only documented, reversible settings after device/API compatibility checks.
+- `pwa/` — standalone installable PWA
+- `android/` — native Kotlin companion and bundled PWA assets
+- `.github/workflows/android.yml` — cloud debug APK build
